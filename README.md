@@ -163,13 +163,13 @@ pip install -r requirements.txt  # 或直接執行 CLI
 ### 2. 使用 CLI 命令行查詢
 ```bash
 # 全庫建置 (使用 data/samples/ 微型測試資料)
-python src/cli/main.py build-all --db db/agro.db
+python src/cli/agrodb_cli.py build-all --db db/agro.db
 
 # 一鍵跨域檢索標的 '椰子'
-python src/cli/main.py search "椰子" --db db/agro.db
+python src/cli/agrodb_cli.py search "椰子" --db db/agro.db
 
 # 發動全庫 5 大 Safety Mesh 食安與健康診斷
-python src/cli/main.py doctor --db db/agro.db
+python src/cli/agrodb_cli.py doctor --db db/agro.db
 ```
 
 ### 3. 使用 Just 指令維運

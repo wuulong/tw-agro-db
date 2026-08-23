@@ -7,7 +7,7 @@
     "dataset_name": "全域倒排與母大腦延伸分析指標",
     "source_url": "Master Hub Internal Synthesis",
     "download_method": "A00 Internal Builder",
-    "acquisition_command": "python src/cli/main.py build-all",
+    "acquisition_command": "python src/cli/agrodb_cli.py build-all",
     "local_sample_path": "db/agro.db",
     "last_updated": "2026-08-20T07:35:00+08:00"
   },
