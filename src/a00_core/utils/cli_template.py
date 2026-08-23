@@ -105,3 +105,65 @@ def execute_common_doctor(
         console.print(f"[bold green]✅ {module_name_display} STATUS: [PASS][/bold green]")
     else:
         console.print(f"[bold red]❌ {module_name_display} STATUS: [FAIL - 表無資料][/bold red]")
+
+def execute_common_status(
+    module_prefix: str,
+    module_name_display: str,
+    db_path: str,
+    repo_root: Path,
+    json_mode: bool = False
+) -> Dict[str, Any]:
+    """通用子模組 status 筆數看板執行器"""
+    db_p = repo_root / db_path if not Path(db_path).is_absolute() else Path(db_path)
+    if not db_p.exists():
+        console.print(f"[bold red]❌ DB 檔案不存在: {db_p}[/bold red]")
+        raise typer.Exit(1)
+        
+    conn = sqlite3.connect(str(db_p))
+    cursor = conn.cursor()
+    
+    prefix_lower = module_prefix.lower()
+    sql = """
+        SELECT name, type FROM sqlite_master 
+        WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%'
+        AND (name LIKE ? OR name LIKE ?)
+        ORDER BY type, name
+    """
+    cursor.execute(sql, (f"{prefix_lower}_%", f"v_{prefix_lower}_%"))
+    tables = cursor.fetchall()
+    
+    status_list = []
+    for name, tbl_type in tables:
+        try:
+            cursor.execute(f"SELECT COUNT(*) FROM \"{name}\"")
+            cnt = cursor.fetchone()[0]
+        except Exception:
+            cnt = -1
+        status_list.append({"name": name, "type": tbl_type, "count": cnt})
+        
+    conn.close()
+    
+    res = {
+        "module": module_prefix.upper(),
+        "module_name": module_name_display,
+        "db_path": str(db_p),
+        "total_tables": len(status_list),
+        "status": status_list
+    }
+    
+    if json_mode:
+        import json
+        print(json.dumps(res, ensure_ascii=False, separators=(',', ':')))
+    else:
+        table = Table(title=f"📊 {module_name_display} ({module_prefix.upper()}) 資料表與 Views 筆數看板")
+        table.add_column("類型", style="cyan")
+        table.add_column("資料表 / View 名稱", style="green")
+        table.add_column("筆數 (Rows)", justify="right", style="bold yellow")
+        
+        for item in status_list:
+            type_style = "bold magenta" if item["type"] == "view" else "blue"
+            table.add_row(f"[{type_style}]{item['type'].upper()}[/{type_style}]", item["name"], str(item["count"]))
+            
+        console.print(table)
+        
+    return res

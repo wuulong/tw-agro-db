@@ -110,5 +110,14 @@ def doctor(
     else:
         console.print("[bold red]❌ A20 STATUS: [FAIL - 表無資料][/bold red]")
 
+@app.command("status")
+def status(
+    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑"),
+    json_mode: bool = typer.Option(False, "--json", "-j", help="單行緊湊 JSON 輸出")
+):
+    """A20 模組資料表與 Views 筆數統計看板"""
+    from src.a00_core.utils.cli_template import execute_common_status
+    execute_common_status("a20", "A20 水產行情與名冊模組", db_path, repo_root, json_mode)
+
 if __name__ == "__main__":
     app()

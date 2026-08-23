@@ -9,7 +9,7 @@ if str(repo_root) not in sys.path:
 from modules.a14_organic_fertilizer_db.etl import run_etl
 from modules.a14_organic_fertilizer_db.fts import build_fts_index
 from modules.a14_organic_fertilizer_db.metadata_gen import update_metadata
-from src.a00_core.utils.cli_template import execute_common_build, execute_common_search, execute_common_doctor
+from src.a00_core.utils.cli_template import execute_common_build, execute_common_search, execute_common_doctor, execute_common_status
 
 app = typer.Typer(help="🌿 A14 organic_fertilizer_db (農糧資材與肥料登記證) CLI 工具鏈")
 META_PATH = Path(__file__).parent.parent.parent / "modules" / "a14_organic_fertilizer_db" / "metadata.json"
@@ -61,6 +61,14 @@ def doctor(
 ):
     """A14 模組健康度診斷"""
     execute_common_doctor("A14 organic_fertilizer_db", db_path, repo_root, "a14_fertilizer_licenses")
+
+@app.command("status")
+def status(
+    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑"),
+    json_mode: bool = typer.Option(False, "--json", "-j", help="單行緊湊 JSON 輸出")
+):
+    """A14 模組資料表與 Views 筆數統計看板"""
+    execute_common_status("a14", "A14 肥料登記證模組", db_path, repo_root, json_mode)
 
 if __name__ == "__main__":
     app()
