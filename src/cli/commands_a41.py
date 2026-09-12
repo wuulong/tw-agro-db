@@ -35,10 +35,11 @@ def build(
 
 @app.command("search")
 def search(
-    keyword: str = typer.Argument(..., help="搜尋關鍵字 (如 彰化縣, 和美鎮, 鎘)"),
-    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑")
+    keyword: str = typer.Argument("-", help="搜尋關鍵字 (如 彰化縣, 和美鎮, 鎘)，傳入 - 表示從 stdin 讀取"),
+    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑"),
+    json_mode: bool = typer.Option(False, "--json", "-j", help="單行緊湊 JSON 管道輸出")
 ):
-    """查詢 A41 土壤與水質監測 FTS5"""
+    """查詢 A41 土壤與水質監測 FTS5 (支援 CGS v2.4 Pipe)"""
     sql = """
         SELECT m.site_id, m.county_name, m.town_name, m.pollutant_type, m.concentration_ppm, m.regulatory_limit_ppm, m.is_polluted
         FROM a41_soil_water_fts f
@@ -52,7 +53,8 @@ def search(
         db_path=db_path,
         repo_root=repo_root,
         sql_query=sql,
-        headers=["監測點", "縣市", "鄉鎮", "檢測項目", "實測濃度(ppm)", "管制標準(ppm)", "超標旗標"]
+        headers=["監測點", "縣市", "鄉鎮", "檢測項目", "實測濃度(ppm)", "管制標準(ppm)", "超標旗標"],
+        json_mode=json_mode
     )
 
 @app.command("doctor")

@@ -35,10 +35,11 @@ def build(
 
 @app.command("search")
 def search(
-    keyword: str = typer.Argument(..., help="資材名稱或品牌 (如 硫酸銨, 尿素)"),
-    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑")
+    keyword: str = typer.Argument("-", help="資材名稱或品牌 (如 硫酸銨, 尿素)，傳入 - 表示從 stdin 讀取"),
+    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑"),
+    json_mode: bool = typer.Option(False, "--json", "-j", help="單行緊湊 JSON 管道輸出")
 ):
-    """查詢有機資材名冊 FTS5"""
+    """查詢有機資材名冊 FTS5 (支援 CGS v2.4 Pipe)"""
     sql = """
         SELECT r.registry_id, r.period_year, r.material_name, r.category_type, r.quantity_tons, r.value_thousand_ntd
         FROM a13_organic_fts f
@@ -52,7 +53,8 @@ def search(
         db_path=db_path,
         repo_root=repo_root,
         sql_query=sql,
-        headers=["登記號", "年度", "資材名稱", "類別", "數量(噸)", "價值(千元)"]
+        headers=["登記號", "年度", "資材名稱", "類別", "數量(噸)", "價值(千元)"],
+        json_mode=json_mode
     )
 
 @app.command("doctor")

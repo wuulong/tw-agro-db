@@ -35,10 +35,11 @@ def build(
 
 @app.command("search")
 def search(
-    keyword: str = typer.Argument(..., help="抽驗樣品名稱或業者 (如 高麗菜, 全聯)"),
-    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑")
+    keyword: str = typer.Argument("-", help="抽驗樣品名稱或業者 (如 高麗菜, 全聯)，傳入 - 表示從 stdin 讀取"),
+    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑"),
+    json_mode: bool = typer.Option(False, "--json", "-j", help="單行緊湊 JSON 管道輸出")
 ):
-    """查詢殘留監測紀錄 FTS5"""
+    """查詢殘留監測紀錄 FTS5 (支援 CGS v2.4 Pipe)"""
     sql = """
         SELECT r.record_id, r.sample_name, r.inspection_agency, r.vendor_name, r.test_result, r.is_compliant
         FROM a12_mrl_fts f
@@ -52,7 +53,8 @@ def search(
         db_path=db_path,
         repo_root=repo_root,
         sql_query=sql,
-        headers=["紀錄號", "樣品名稱", "檢驗單位", "抽驗業者", "檢驗結果", "是否合格(1=是)"]
+        headers=["紀錄號", "樣品名稱", "檢驗單位", "抽驗業者", "檢驗結果", "是否合格(1=是)"],
+        json_mode=json_mode
     )
 
 @app.command("doctor")

@@ -35,10 +35,11 @@ def build(
 
 @app.command("search")
 def search(
-    keyword: str = typer.Argument(..., help="測站編號或日期 (如 100213, 2015-12-03)"),
-    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑")
+    keyword: str = typer.Argument("-", help="測站編號或日期 (如 100213, 2015-12-03)，傳入 - 表示從 stdin 讀取"),
+    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑"),
+    json_mode: bool = typer.Option(False, "--json", "-j", help="單行緊湊 JSON 管道輸出")
 ):
-    """查詢農業氣象觀測紀錄 FTS5"""
+    """查詢農業氣象觀測紀錄 FTS5 (支援 CGS v2.4 Pipe)"""
     sql = """
         SELECT r.station_sn, r.obs_date, r.obs_count, r.download_url
         FROM a40_climate_fts f
@@ -52,7 +53,8 @@ def search(
         db_path=db_path,
         repo_root=repo_root,
         sql_query=sql,
-        headers=["測站流水號", "觀測日期", "觀測筆數", "下載連結"]
+        headers=["測站流水號", "觀測日期", "觀測筆數", "下載連結"],
+        json_mode=json_mode
     )
 
 @app.command("doctor")

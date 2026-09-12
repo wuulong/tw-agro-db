@@ -35,10 +35,11 @@ def build(
 
 @app.command("search")
 def search(
-    keyword: str = typer.Argument(..., help="搜尋關鍵字 (如 有機肥, 台肥, 泥炭)"),
-    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑")
+    keyword: str = typer.Argument("-", help="搜尋關鍵字 (如 有機肥, 台肥, 泥炭)，傳入 - 表示從 stdin 讀取"),
+    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑"),
+    json_mode: bool = typer.Option(False, "--json", "-j", help="單行緊湊 JSON 管道輸出")
 ):
-    """查詢 A14 肥料登記證與資材 FTS5"""
+    """查詢 A14 肥料登記證與資材 FTS5 (支援 CGS v2.4 Pipe)"""
     sql = """
         SELECT m.fertilizer_lic_id, m.brand_name, m.manufacturer_name, m.fertilizer_type, m.nitrogen_pct, m.phosphorus_pct, m.potassium_pct, m.is_organic_cert
         FROM a14_fertilizer_fts f
@@ -52,7 +53,8 @@ def search(
         db_path=db_path,
         repo_root=repo_root,
         sql_query=sql,
-        headers=["登記證字號", "廠牌名稱", "製造業者", "肥料品目", "N(%)", "P(%)", "K(%)", "有機審定"]
+        headers=["登記證字號", "廠牌名稱", "製造業者", "肥料品目", "N(%)", "P(%)", "K(%)", "有機審定"],
+        json_mode=json_mode
     )
 
 @app.command("doctor")

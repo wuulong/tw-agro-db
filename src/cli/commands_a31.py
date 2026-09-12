@@ -35,10 +35,11 @@ def build(
 
 @app.command("search")
 def search(
-    keyword: str = typer.Argument(..., help="搜尋關鍵字 (如 氯黴素, 雞肉, 羊肉)"),
-    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑")
+    keyword: str = typer.Argument("-", help="搜尋關鍵字 (如 氯黴素, 雞肉, 羊肉)，傳入 - 表示從 stdin 讀取"),
+    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑"),
+    json_mode: bool = typer.Option(False, "--json", "-j", help="單行緊湊 JSON 管道輸出")
 ):
-    """查詢 A31 動物用藥殘留 FTS5"""
+    """查詢 A31 動物用藥殘留 FTS5 (支援 CGS v2.4 Pipe)"""
     sql = """
         SELECT m.residue_id, m.drug_name, m.target_livestock, m.mrl_ppm, m.withdrawal_period_days, m.is_prohibited
         FROM a31_vet_drug_fts f
@@ -52,7 +53,8 @@ def search(
         db_path=db_path,
         repo_root=repo_root,
         sql_query=sql,
-        headers=["ID", "用藥名稱", "畜產品部位", "MRL(ppm)", "停藥期(天)", "禁用旗標"]
+        headers=["ID", "用藥名稱", "畜產品部位", "MRL(ppm)", "停藥期(天)", "禁用旗標"],
+        json_mode=json_mode
     )
 
 @app.command("doctor")

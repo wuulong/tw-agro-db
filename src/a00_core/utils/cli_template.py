@@ -54,23 +54,74 @@ def execute_common_search(
     repo_root: Path,
     sql_query: str,
     headers: List[str],
-    column_styles: Optional[List[str]] = None
-) -> None:
-    """通用 search 指令樣板與 Rich Table 渲染執行器"""
+    column_styles: Optional[List[str]] = None,
+    json_mode: bool = False
+) -> List[Dict[str, Any]]:
+    """通用 search 指令樣板 (支援 CGS v2.4 Pipeline Stdin/Stdout 與 Rich Table)"""
+    import sys
+    import json
+
+    # 1. CGS v2.4 Stdin 管道讀取
+    if keyword == "-" or not keyword:
+        if not sys.stdin.isatty():
+            try:
+                stdin_data = sys.stdin.read().strip()
+                if stdin_data:
+                    # 若管道傳入的是 JSON 陣列/物件，萃取關鍵字
+                    if stdin_data.startswith(("[", "{")):
+                        try:
+                            parsed = json.loads(stdin_data)
+                            if isinstance(parsed, list) and len(parsed) > 0:
+                                first = parsed[0]
+                                keyword = first.get("primary_name") or first.get("crop_name") or first.get("title") or first.get("keyword") or str(first)
+                            elif isinstance(parsed, dict):
+                                keyword = parsed.get("primary_name") or parsed.get("crop_name") or parsed.get("title") or parsed.get("keyword") or str(parsed)
+                        except Exception:
+                            keyword = stdin_data
+                    else:
+                        keyword = stdin_data
+            except Exception:
+                pass
+
+    if not keyword or keyword == "-":
+        print(f"❌ 錯誤: 請提供搜尋關鍵字或透過 stdin 管道傳入數據", file=sys.stderr)
+        raise typer.Exit(1)
+
     db_p = repo_root / db_path if not Path(db_path).is_absolute() else Path(db_path)
     if not db_p.exists():
-        console.print(f"[bold red]❌ DB 檔案不存在: {db_p}[/bold red]")
+        print(f"❌ DB 檔案不存在: {db_p}", file=sys.stderr)
         raise typer.Exit(1)
         
+    # 淨化 FTS5 特殊字元 (如全角標點、括號、句號)
+    import re
+    clean_kw = re.sub(r'[\(\)\（\）\％\%\,\.\"\']', ' ', str(keyword)).strip()
+    clean_kw = clean_kw.split()[0] if clean_kw.split() else keyword
+
     conn = sqlite3.connect(str(db_p))
     cursor = conn.cursor()
-    cursor.execute(sql_query, (keyword,))
+    search_param = clean_kw
+    if "MATCH" in sql_query and not clean_kw.startswith('"') and not clean_kw.endswith('"'):
+        search_param = f'"{clean_kw}"'
+    cursor.execute(sql_query, (search_param,))
     rows = cursor.fetchall()
     conn.close()
-    
+
+    # 封裝字典結構
+    results = []
+    for r in rows:
+        row_dict = {}
+        for idx, h in enumerate(headers):
+            row_dict[h] = r[idx] if idx < len(r) else None
+        results.append(row_dict)
+
+    # 2. CGS v2.4 Stdout 管道/JSON 輸出判斷
+    if json_mode or not sys.stdout.isatty():
+        print(json.dumps(results, ensure_ascii=False, separators=(',', ':')))
+        return results
+
     if not rows:
         console.print(f"🔍 找不到關鍵字 '{keyword}' 的相關紀錄。")
-        return
+        return results
         
     table = Table(title=f"🔍 {module_name_display} 查詢結果: '{keyword}'")
     styles = column_styles or ["green", "cyan", "yellow", "magenta", "blue"]
@@ -81,6 +132,7 @@ def execute_common_search(
         table.add_row(*[str(item) for item in r])
         
     console.print(table)
+    return results
 
 def execute_common_doctor(
     module_name_display: str,

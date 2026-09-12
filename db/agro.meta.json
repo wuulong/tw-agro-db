@@ -1,0 +1,63 @@
+{
+  "dgs_version": "2.0",
+  "db_name": "agro.db",
+  "rel_path": "events-2026Q3/agro-db-in/tw-agro-db/db/agro.db",
+  "category": "MajorReservoirs",
+  "title": "agro.db 資料庫",
+  "description": "收錄 15 個表格之 SQLite 資料庫",
+  "version": "1.0.0",
+  "domain_tags": [
+    "a10_crop_fts",
+    "a10_crop_trans_daily",
+    "a10_crop_fts_data",
+    "農業",
+    "衛福部",
+    "a10_crop_dictionary",
+    "生醫",
+    "重症",
+    "資料庫",
+    "醫療",
+    "拓樸",
+    "a10_crop_fts_idx",
+    "查詢",
+    "實體水庫",
+    "政府",
+    "環境部",
+    "開放資料",
+    "業務資料庫",
+    "agro",
+    "agro.db"
+  ],
+  "tables": [
+    "a10_crop_dictionary",
+    "a10_crop_trans_daily",
+    "a10_crop_fts",
+    "a10_crop_fts_data",
+    "a10_crop_fts_idx",
+    "a10_crop_fts_content",
+    "a10_crop_fts_docsize",
+    "a10_crop_fts_config",
+    "fts_agro_global",
+    "fts_agro_global_data",
+    "fts_agro_global_idx",
+    "fts_agro_global_content",
+    "fts_agro_global_docsize",
+    "fts_agro_global_config",
+    "a00_master_cross_market_index"
+  ],
+  "udf_requirements": [
+    "regex_match",
+    "calc_jaccard_similarity"
+  ],
+  "engine_config": {
+    "journal_mode": "WAL",
+    "synchronous": "NORMAL"
+  },
+  "semantic_summary": "【agro.db】📘 《台灣農漁畜開放資料全景圖鑑：從產地行情到食安防禦的資料體系》全書目錄 (00_toc.md) 專案名稱**：`tw-agro-db` (台灣農業開放大資料引擎)",
+  "business_scenarios": [
+    "資產檢索與意圖路由",
+    "領域知識分析"
+  ],
+  "llm_enriched": true,
+  "enriched_at": "2026-08-31 22:51:26"
+}

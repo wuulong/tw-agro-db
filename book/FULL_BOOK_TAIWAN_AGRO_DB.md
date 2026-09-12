@@ -14,7 +14,7 @@
 
 ## 📚 專書完整目錄地圖
 
-* **[第 0 章：全書目錄與導覽](00_toc.md)** (本檔)
+* **[第 0 章：全書目錄與導覽](events-2026Q3/agro-db-in/tw-agro-db/book/00_toc.md)** (本檔)
 * **[第 1 章：專案願景與農業數位轉型使命](01_vision_and_mission.md)**
   - 1.1 台灣農漁畜產銷與食安防禦的 5 大現實困境
   - 1.2 建立大一統農業開放知識體系的開源價值 (`Fig 1.1`)
@@ -2811,22 +2811,25 @@ just agro-audit-syseng
 
 ---
 
-## 🛠️ C.1 A00 全域主程式 `tw-agro-cli` 指令速查
+## 🛠️ C.1 A00 全域主程式 `agrodb_cli` 指令速查 (CGS v2.4 Pipeline-Native)
 
-A00 母大腦命令列工具提供對全庫 12 大 DB 的總攬操控：
+A00 母大腦命令列工具提供對全庫 12 大 DB 與跨部會 Pipe 串接之總攬操控：
 
 ```bash
-# 1. 全庫 12 DB 與 A00 母大腦神經網路一鍵重新建置
-tw-agro-cli build-all [--db PATH] [--force]
+# 1. 全庫 12 DB 與 A00 母大腦神經網路一鍵重新建置 (帶入 -f 強制重新 ETL)
+./pa agro build-all [--db PATH] [--force]
 
-# 2. 全庫 18,725 筆 FTS5 倒排與 346 筆 GraphRAG 三元組跨域檢索
-tw-agro-cli search <KEYWORD> [--json] [--db PATH]
+# 2. 全域 FTS5 倒排檢索 (支援從 stdin 管道輸入關鍵字，-j 輸出單行 JSON)
+echo "高麗菜" | ./pa agro search - -j
 
-# 3. 全庫 5 大 Safety Mesh 食安、寒害與重金屬診斷
-tw-agro-cli doctor [--db PATH]
+# 3. 跨部會零磁碟 IO 管道連鎖 (衛福部 tw-med-db 殘留檢驗 ➔ 農業部 tw-agro-db A31 畜產品用藥)
+./pa med search "氯黴素" -j | ./pa agro a31 search - -j
 
-# 4. 跨部會 GOV-300 母大腦 (tw-gov-db) 4 階對照整合測試套件
-python synergies/test_gov_a19_synergy.py
+# 4. 全庫與 12 大垂直子模組資料筆數統計看板
+./pa agro status [-j]
+
+# 5. 於終端機啟動 UNIX Man 頁面翻頁檢視手冊
+./pa agro manual
 ```
 
 ---

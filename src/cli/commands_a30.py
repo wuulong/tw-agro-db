@@ -35,10 +35,11 @@ def build(
 
 @app.command("search")
 def search(
-    keyword: str = typer.Argument(..., help="拍賣市場名稱 (如 花蓮縣, 彰化縣)"),
-    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑")
+    keyword: str = typer.Argument("-", help="拍賣市場名稱 (如 花蓮縣, 彰化縣)，傳入 - 表示從 stdin 讀取"),
+    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑"),
+    json_mode: bool = typer.Option(False, "--json", "-j", help="單行緊湊 JSON 管道輸出")
 ):
-    """查詢毛豬批發行情 FTS5"""
+    """查詢毛豬批發行情 FTS5 (支援 CGS v2.4 Pipe)"""
     sql = """
         SELECT r.trans_date, r.market_name, r.total_heads, r.avg_weight_kg, r.avg_price_ntd, r.spec_heads
         FROM a30_pork_fts f
@@ -52,7 +53,8 @@ def search(
         db_path=db_path,
         repo_root=repo_root,
         sql_query=sql,
-        headers=["交易日期", "市場名稱", "成交總頭數", "平均重量(kg)", "平均價格(元/kg)", "規格豬頭數"]
+        headers=["交易日期", "市場名稱", "成交總頭數", "平均重量(kg)", "平均價格(元/kg)", "規格豬頭數"],
+        json_mode=json_mode
     )
 
 @app.command("doctor")

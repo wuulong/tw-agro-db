@@ -35,10 +35,11 @@ def build(
 
 @app.command("search")
 def search(
-    keyword: str = typer.Argument(..., help="搜尋關鍵字 (如 台南市, 石斑魚, 虱目魚)"),
-    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑")
+    keyword: str = typer.Argument("-", help="搜尋關鍵字 (如 台南市, 石斑魚, 虱目魚)，傳入 - 表示從 stdin 讀取"),
+    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑"),
+    json_mode: bool = typer.Option(False, "--json", "-j", help="單行緊湊 JSON 管道輸出")
 ):
-    """查詢 A21 水產養殖水質監測 FTS5"""
+    """查詢 A21 水產養殖水質監測 FTS5 (支援 CGS v2.4 Pipe)"""
     sql = """
         SELECT m.farm_id, m.county_name, m.town_name, m.aquaculture_species, m.water_temp_c, m.dissolved_oxygen_mg_l, m.risk_level
         FROM a21_aquaculture_fts f
@@ -52,7 +53,8 @@ def search(
         db_path=db_path,
         repo_root=repo_root,
         sql_query=sql,
-        headers=["魚塭代號", "縣市", "鄉鎮", "養殖物種", "水溫(°C)", "溶氧量(mg/L)", "風險等級"]
+        headers=["魚塭代號", "縣市", "鄉鎮", "養殖物種", "水溫(°C)", "溶氧量(mg/L)", "風險等級"],
+        json_mode=json_mode
     )
 
 @app.command("doctor")

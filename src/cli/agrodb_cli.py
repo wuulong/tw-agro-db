@@ -4,10 +4,14 @@
 [metadata]
 name: agrodb_cli.py
 title: tw-agro-db 農業開放大數據引擎主控 CLI
-description: 符合 CGS v2.0 規範之 tw-agro-db (A00 Master Hub) 核心控制台，支援一鍵建置全庫神經網、跨域檢索、分析診斷與 12 大垂直 DB 子命令導航。
+description: 符合 CGS v2.4 規範之 tw-agro-db (A00 Master Hub) 核心控制台，支援管道原生 (Pipeline-Native)、一鍵建置全庫神經網、跨域檢索、分析診斷與 12 大垂直 DB 子命令導航。
 category: cli
+spec: scripts/specs/agrodb_cli.spec.md
+manual: scripts/manuals/agrodb_cli.md
+bman: TaiwanAgroDB:ch04
+seman: GOV-A19:4
 dependencies: typer, rich, sqlite3
-cgs_version: 2.0
+cgs_version: 2.4
 """
 
 import os
@@ -20,7 +24,7 @@ from datetime import datetime
 from typing import Optional
 
 # 顯式宣告 CGS 規格版號
-__cli_spec_version__ = "2.0"
+__cli_spec_version__ = "2.4"
 
 # 定義專案根目錄
 repo_root = Path(__file__).resolve().parents[2]
@@ -455,33 +459,53 @@ def cli_status(
 
     console.print(table)
 
-@typer_app.command("schema")
-def cli_schema():
-    """輸出 CGS v2.0 JSON Schema"""
-    print(json.dumps(get_schema(), ensure_ascii=False, indent=2))
+@typer_app.command("manual")
+def cli_manual():
+    """於終端機預覽或透過 UNIX Man 查看完整說明書"""
+    manual_path = repo_root.parents[1] / "scripts" / "manuals" / "agrodb_cli.md"
+    if not manual_path.exists():
+        console.print(f"[bold red]❌ 手冊檔案不存在: {manual_path}[/bold red]")
+        raise typer.Exit(1)
 
-@typer_app.command("version")
-def cli_version():
-    """顯示版本與 CGS 規範資訊"""
-    print(f"agrodb_cli v0.7.1 (CGS v{__cli_spec_version__})")
+    try:
+        from scripts.utils.man_engine import render_markdown_in_pager
+        render_markdown_in_pager(str(manual_path))
+    except Exception:
+        with open(manual_path, "r", encoding="utf-8") as f:
+            print(f.read())
+
+def read_stdin_input() -> str:
+    """CGS v2.4 Stdin 管道串流讀取器"""
+    if not sys.stdin.isatty():
+        try:
+            return sys.stdin.read().strip()
+        except Exception:
+            return ""
+    return ""
 
 def main():
     """
-    CGS v2.0 入口點 Router:
-    支援管道 Friendly -j/--json/schema 與傳統 Typer 子命令
+    CGS v2.4 入口點 Router:
+    支援管道 Friendly Stdin/Stdout、-j/--json/schema/manual 與傳統 Typer 子命令
     """
-    parser = argparse.ArgumentParser(description="agrodb_cli (CGS v2.0 Standard)", add_help=False)
-    parser.add_argument("command", nargs="?", help="子命令 (schema/version/search/build-all/doctor/status...)")
+    parser = argparse.ArgumentParser(description="agrodb_cli (CGS v2.4 Pipeline-Native Standard)", add_help=False)
+    parser.add_argument("command", nargs="?", help="子命令 (schema/version/search/build-all/doctor/status/manual...)")
+    parser.add_argument("-i", "--input", help="輸入檔案路徑 (傳入 - 代表從 stdin 讀取)")
     parser.add_argument("-j", "--json", action="store_true", help="JSON 輸出")
     parser.add_argument("-q", "--quiet", action="store_true", help="極簡輸出")
     parser.add_argument("-v", "--verbose", action="store_true", help="詳細 Debug 日誌")
     parser.add_argument("-n", "--limit", type=int, default=20, help="顯示筆數限制")
     parser.add_argument("-d", "--db", default="db/agro.db", help="SQLite DB 路徑")
     parser.add_argument("--log-file", help="Log 檔案路徑")
+    parser.add_argument("--manual", action="store_true", help="開啟 UNIX Man 說明手冊")
 
     args, unknown = parser.parse_known_args()
 
     init_log_file(args.log_file)
+
+    if args.manual or args.command in ["manual", "man"]:
+        cli_manual()
+        sys.exit(0)
 
     if args.command == "schema":
         print(json.dumps(get_schema(), ensure_ascii=False, separators=(',', ':') if args.json else None, indent=None if args.json else 2))
@@ -492,12 +516,17 @@ def main():
         else:
             print(f"agrodb_cli v0.7.1 (CGS v{__cli_spec_version__})")
         sys.exit(0)
-    elif args.command == "search" and args.json:
+    elif args.command in ["search", "find"]:
         kw = unknown[0] if unknown else ""
-        res = execute_search(keyword=kw, db_path=args.db, limit=args.limit)
-        print(json.dumps(res, ensure_ascii=False, separators=(',', ':')))
-        sys.exit(0)
-    elif args.command == "status" and args.json:
+        if kw == "-" or args.input == "-" or not kw:
+            stdin_val = read_stdin_input()
+            if stdin_val:
+                kw = stdin_val
+        if args.json or not sys.stdout.isatty():
+            res = execute_search(keyword=kw, db_path=args.db, limit=args.limit)
+            print(json.dumps(res, ensure_ascii=False, separators=(',', ':')))
+            sys.exit(0)
+    elif args.command == "status" and (args.json or not sys.stdout.isatty()):
         res = execute_status(db_path=args.db)
         print(json.dumps(res, ensure_ascii=False, separators=(',', ':')))
         sys.exit(0)

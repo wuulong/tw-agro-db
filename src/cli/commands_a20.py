@@ -49,43 +49,28 @@ def build(
 
 @app.command("search")
 def search(
-    keyword: str = typer.Argument(..., help="魚種名稱或產地關鍵字 (如 透抽, 北太平洋)"),
-    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑")
+    keyword: str = typer.Argument("-", help="魚種名稱或產地關鍵字 (如 透抽, 北太平洋)，傳入 - 表示從 stdin 讀取"),
+    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑"),
+    json_mode: bool = typer.Option(False, "--json", "-j", help="單行緊湊 JSON 管道輸出")
 ):
-    """查詢水產品名冊 FTS5"""
-    import sqlite3
-    db_p = repo_root / db_path if not Path(db_path).is_absolute() else Path(db_path)
-    if not db_p.exists():
-        console.print(f"[bold red]❌ DB 檔案不存在: {db_p}[/bold red]")
-        raise typer.Exit(1)
-        
-    conn = sqlite3.connect(str(db_p))
-    cursor = conn.cursor()
-    
-    cursor.execute("""
+    """查詢水產品名冊 FTS5 (支援 CGS v2.4 Pipe)"""
+    from src.a00_core.utils.cli_template import execute_common_search
+    sql = """
         SELECT r.product_name, r.origin_location, r.weight_spec, r.storage_method
         FROM a20_fishery_fts f
         JOIN a20_fishery_products r ON f.product_id = r.product_id
         WHERE a20_fishery_fts MATCH ?
         LIMIT 10
-    """, (keyword,))
-    rows = cursor.fetchall()
-    conn.close()
-    
-    if not rows:
-        console.print(f"🔍 找不到關鍵字 '{keyword}' 的水產品紀錄。")
-        return
-        
-    table = Table(title=f"🐟 A20 水產品查詢結果: '{keyword}'")
-    table.add_column("水產品名稱", style="green")
-    table.add_column("來源產地", style="cyan")
-    table.add_column("重量規格", style="yellow")
-    table.add_column("保存方式", style="magenta")
-    
-    for r in rows:
-        table.add_row(r[0], r[1], r[2], r[3])
-        
-    console.print(table)
+    """
+    execute_common_search(
+        module_name_display="A20 水產品名冊",
+        keyword=keyword,
+        db_path=db_path,
+        repo_root=repo_root,
+        sql_query=sql,
+        headers=["水產品名稱", "來源產地", "重量規格", "保存方式"],
+        json_mode=json_mode
+    )
 
 @app.command("doctor")
 def doctor(

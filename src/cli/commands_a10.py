@@ -36,10 +36,11 @@ def build(
 
 @app.command("search")
 def search(
-    keyword: str = typer.Argument(..., help="農作物名稱或關鍵字 (如 椰子, 高麗菜)"),
-    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑")
+    keyword: str = typer.Argument("-", help="農作物名稱或關鍵字 (如 椰子, 高麗菜)，傳入 - 表示從 stdin 讀取"),
+    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑"),
+    json_mode: bool = typer.Option(False, "--json", "-j", help="單行緊湊 JSON 管道輸出")
 ):
-    """查詢農作物字典與 FTS5 行情"""
+    """查詢農作物字典與 FTS5 行情 (支援 CGS v2.4 Pipe)"""
     sql = """
         SELECT d.crop_id, d.crop_name, d.category_name, t.trans_date, t.price_avg, t.volume_kg
         FROM a10_crop_fts f
@@ -54,7 +55,8 @@ def search(
         db_path=db_path,
         repo_root=repo_root,
         sql_query=sql,
-        headers=["作物代號", "作物名稱", "分類", "最新交易日", "均價(元/kg)", "交易量(kg)"]
+        headers=["作物代號", "作物名稱", "分類", "最新交易日", "均價(元/kg)", "交易量(kg)"],
+        json_mode=json_mode
     )
 
 @app.command("doctor")

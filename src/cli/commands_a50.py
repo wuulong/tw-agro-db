@@ -35,10 +35,11 @@ def build(
 
 @app.command("search")
 def search(
-    keyword: str = typer.Argument(..., help="農學主題詞關鍵字 (如 椰子, coconut, 益達胺)"),
-    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑")
+    keyword: str = typer.Argument("-", help="農學主題詞關鍵字 (如 椰子, coconut, 益達胺)，傳入 - 表示從 stdin 讀取"),
+    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑"),
+    json_mode: bool = typer.Option(False, "--json", "-j", help="單行緊湊 JSON 管道輸出")
 ):
-    """查詢 AGROVOC 國際農學標籤 FTS5"""
+    """查詢 AGROVOC 國際農學標籤 FTS5 (支援 CGS v2.4 Pipe)"""
     sql = """
         SELECT l.concept_uri, l.lang_code, l.label_text, l.label_type
         FROM a50_agrovoc_fts f
@@ -52,7 +53,8 @@ def search(
         db_path=db_path,
         repo_root=repo_root,
         sql_query=sql,
-        headers=["Concept URI", "語言", "主題詞標籤", "標籤類型"]
+        headers=["Concept URI", "語言", "主題詞標籤", "標籤類型"],
+        json_mode=json_mode
     )
 
 @app.command("doctor")

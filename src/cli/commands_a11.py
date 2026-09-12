@@ -35,10 +35,11 @@ def build(
 
 @app.command("search")
 def search(
-    keyword: str = typer.Argument(..., help="農藥名稱或廠牌 (如 滅, 益達胺)"),
-    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑")
+    keyword: str = typer.Argument("-", help="農藥名稱或廠牌 (如 滅, 益達胺)，傳入 - 表示從 stdin 讀取"),
+    db_path: str = typer.Option("db/agro.db", "--db", "-d", help="SQLite 資料庫路徑"),
+    json_mode: bool = typer.Option(False, "--json", "-j", help="單行緊湊 JSON 管道輸出")
 ):
-    """查詢農藥許可證 FTS5"""
+    """查詢農藥許可證 FTS5 (支援 CGS v2.4 Pipe)"""
     sql = """
         SELECT r.pesticide_lic_id, r.pesticide_name, r.brand_name, r.vendor_name, r.expire_date
         FROM a11_pesticide_fts f
@@ -52,7 +53,8 @@ def search(
         db_path=db_path,
         repo_root=repo_root,
         sql_query=sql,
-        headers=["許可證字號", "農藥名稱", "廠牌名稱", "申請廠商", "有效期限"]
+        headers=["許可證字號", "農藥名稱", "廠牌名稱", "申請廠商", "有效期限"],
+        json_mode=json_mode
     )
 
 @app.command("doctor")
