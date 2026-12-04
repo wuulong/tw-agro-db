@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "project_id": "tw-agro-db",
+  "project_name": "台灣農業資料庫 (tw-agro-db)",
+  "cgs_version": "2.6",
+  "entry_cli": "python scripts/generate_schema_sql.py",
+  "tools": [
+    {
+      "name": "generate_schema_sql.py",
+      "script_path": "scripts/generate_schema_sql.py",
+      "description": "台灣農業資料庫 (tw-agro-db) 工具腳本 generate_schema_sql.py",
+      "commands": [],
+      "standard_cmd": "python events-2026Q3/agro-db-in/tw-agro-db/scripts/generate_schema_sql.py --help",
+      "ai_guidance": "執行 `python events-2026Q3/agro-db-in/tw-agro-db/scripts/generate_schema_sql.py --help` 檢視完整參數。"
+    },
+    {
+      "name": "split_samples_and_raw.py",
+      "script_path": "scripts/split_samples_and_raw.py",
+      "description": "台灣農業資料庫 (tw-agro-db) 工具腳本 split_samples_and_raw.py",
+      "commands": [],
+      "standard_cmd": "python events-2026Q3/agro-db-in/tw-agro-db/scripts/split_samples_and_raw.py --help",
+      "ai_guidance": "執行 `python events-2026Q3/agro-db-in/tw-agro-db/scripts/split_samples_and_raw.py --help` 檢視完整參數。"
+    },
+    {
+      "name": "sync_version.py",
+      "script_path": "scripts/sync_version.py",
+      "description": "台灣農業資料庫 (tw-agro-db) 工具腳本 sync_version.py",
+      "commands": [],
+      "standard_cmd": "python events-2026Q3/agro-db-in/tw-agro-db/scripts/sync_version.py --help",
+      "ai_guidance": "執行 `python events-2026Q3/agro-db-in/tw-agro-db/scripts/sync_version.py --help` 檢視完整參數。"
+    }
+  ]
+}
