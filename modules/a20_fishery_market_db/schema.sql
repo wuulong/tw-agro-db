@@ -16,7 +16,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS a20_fishery_fts USING fts5(
     product_id UNINDEXED,
     product_name,
     origin_location,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 -- 母大腦連網視圖

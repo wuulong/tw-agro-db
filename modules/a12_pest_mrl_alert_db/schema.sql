@@ -30,7 +30,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS a12_mrl_fts USING fts5(
     vendor_name,
     inspection_agency,
     test_result,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 -- 母大腦連網視圖

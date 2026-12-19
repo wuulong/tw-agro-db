@@ -194,14 +194,25 @@ def execute_search(keyword: str, db_path: str = "db/agro.db", limit: int = 20):
 
     conn = sqlite3.connect(str(db_p))
     cursor = conn.cursor()
-    cursor.execute("""
-        SELECT domain_code, entity_id, primary_name, secondary_name, detail_payload
-        FROM fts_agro_global
-        WHERE fts_agro_global MATCH ?
-        LIMIT ?
-    """, (keyword, limit))
-
-    rows = cursor.fetchall()
+    rows = []
+    try:
+        cursor.execute("""
+            SELECT domain_code, entity_id, primary_name, secondary_name, detail_payload
+            FROM fts_agro_global
+            WHERE fts_agro_global MATCH ?
+            LIMIT ?
+        """, (keyword, limit))
+        rows = cursor.fetchall()
+    except sqlite3.OperationalError:
+        rows = []
+    if not rows:
+        cursor.execute("""
+            SELECT domain_code, entity_id, primary_name, secondary_name, detail_payload
+            FROM fts_agro_global
+            WHERE primary_name LIKE ? OR secondary_name LIKE ?
+            LIMIT ?
+        """, (f"%{keyword}%", f"%{keyword}%", limit))
+        rows = cursor.fetchall()
     conn.close()
 
     results = []

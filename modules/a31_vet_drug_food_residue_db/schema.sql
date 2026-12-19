@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS a31_vet_drug_residue (
 CREATE VIRTUAL TABLE IF NOT EXISTS a31_vet_drug_fts USING fts5(
     drug_name,
     target_livestock,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 -- 3. 母大腦動物用藥連網視圖

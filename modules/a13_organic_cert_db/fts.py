@@ -16,7 +16,7 @@ def build_fts_index(db_path: Union[str, Path]) -> Dict[str, Any]:
             material_name,
             category_type,
             period_year,
-            tokenize='unicode61'
+            tokenize='trigram'
         );
     """)
     

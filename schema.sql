@@ -92,7 +92,7 @@ CREATE VIRTUAL TABLE a10_crop_fts USING fts5(
     crop_name,
     market_name,
     category_name,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 CREATE TABLE 'a10_crop_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID;
@@ -126,7 +126,7 @@ CREATE VIRTUAL TABLE a11_pesticide_fts USING fts5(
     pesticide_en_name,
     brand_name,
     vendor_name,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 CREATE TABLE 'a11_pesticide_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID;
@@ -177,7 +177,7 @@ CREATE VIRTUAL TABLE a12_mrl_fts USING fts5(
     vendor_name,
     inspection_agency,
     test_result,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 CREATE TABLE 'a12_mrl_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID;
@@ -216,7 +216,7 @@ CREATE VIRTUAL TABLE a13_organic_fts USING fts5(
     material_name,
     category_type,
     period_year,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 CREATE TABLE 'a13_organic_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID;
@@ -245,7 +245,7 @@ CREATE VIRTUAL TABLE a14_fertilizer_fts USING fts5(
     brand_name,
     manufacturer_name,
     fertilizer_type,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 CREATE TABLE 'a14_fertilizer_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID;
@@ -279,7 +279,7 @@ CREATE VIRTUAL TABLE a20_fishery_fts USING fts5(
     product_id UNINDEXED,
     product_name,
     origin_location,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 CREATE TABLE 'a20_fishery_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID;
@@ -310,7 +310,7 @@ CREATE VIRTUAL TABLE a21_aquaculture_fts USING fts5(
     county_name,
     town_name,
     aquaculture_species,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 CREATE TABLE 'a21_aquaculture_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID;
@@ -344,7 +344,7 @@ CREATE TABLE a21_aquaculture_monitoring (
 CREATE VIRTUAL TABLE a30_pork_fts USING fts5(
     trans_date UNINDEXED,
     market_name,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 CREATE TABLE 'a30_pork_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID;
@@ -377,7 +377,7 @@ CREATE TABLE a30_pork_trans_daily (
 CREATE VIRTUAL TABLE a31_vet_drug_fts USING fts5(
     drug_name,
     target_livestock,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 CREATE TABLE 'a31_vet_drug_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID;
@@ -418,7 +418,7 @@ CREATE TABLE a40_climate_daily_obs (
 CREATE VIRTUAL TABLE a40_climate_fts USING fts5(
     station_sn,
     obs_date,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 CREATE TABLE 'a40_climate_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID;
@@ -436,7 +436,7 @@ CREATE VIRTUAL TABLE a41_soil_water_fts USING fts5(
     county_name,
     town_name,
     pollutant_type,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 CREATE TABLE 'a41_soil_water_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID;
@@ -476,7 +476,7 @@ CREATE VIRTUAL TABLE a50_agrovoc_fts USING fts5(
     concept_uri,
     lang_code,
     label_text,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 CREATE TABLE 'a50_agrovoc_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID;
@@ -511,7 +511,7 @@ CREATE VIRTUAL TABLE fts_agro_global USING fts5(
             primary_name,
             secondary_name,
             detail_payload UNINDEXED,
-            tokenize='unicode61'
+            tokenize='trigram'
         );
 
 CREATE TABLE 'fts_agro_global_config'(k PRIMARY KEY, v) WITHOUT ROWID;

@@ -14,7 +14,7 @@ def build_fts_index(db_path: Union[str, Path]) -> Dict[str, Any]:
         CREATE VIRTUAL TABLE IF NOT EXISTS a31_vet_drug_fts USING fts5(
             drug_name,
             target_livestock,
-            tokenize='unicode61'
+            tokenize='trigram'
         );
     """)
     

@@ -22,7 +22,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS a21_aquaculture_fts USING fts5(
     county_name,
     town_name,
     aquaculture_species,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 -- 3. 母大腦水產連網視圖

@@ -14,7 +14,7 @@ def build_fts_index(db_path: Union[str, Path]) -> Dict[str, Any]:
         CREATE VIRTUAL TABLE IF NOT EXISTS a30_pork_fts USING fts5(
             trans_date UNINDEXED,
             market_name,
-            tokenize='unicode61'
+            tokenize='trigram'
         );
     """)
     

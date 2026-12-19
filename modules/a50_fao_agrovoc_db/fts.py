@@ -15,7 +15,7 @@ def build_fts_index(db_path: Union[str, Path]) -> Dict[str, Any]:
             concept_uri,
             lang_code,
             label_text,
-            tokenize='unicode61'
+            tokenize='trigram'
         );
     """)
     

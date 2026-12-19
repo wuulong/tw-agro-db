@@ -18,7 +18,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS a13_organic_fts USING fts5(
     material_name,
     category_type,
     period_year,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 -- 母大腦連網視圖

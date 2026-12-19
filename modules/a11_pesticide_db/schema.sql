@@ -38,7 +38,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS a11_pesticide_fts USING fts5(
     pesticide_en_name,
     brand_name,
     vendor_name,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 -- 母大腦連網視圖

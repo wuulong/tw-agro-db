@@ -19,7 +19,7 @@ def build_global_fts(db_path: Union[str, Path]) -> Dict[str, Any]:
             primary_name,
             secondary_name,
             detail_payload UNINDEXED,
-            tokenize='unicode61'
+            tokenize='trigram'
         );
     """)
     

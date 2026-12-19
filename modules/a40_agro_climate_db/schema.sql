@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS a40_climate_daily_obs (
 CREATE VIRTUAL TABLE IF NOT EXISTS a40_climate_fts USING fts5(
     station_sn,
     obs_date,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 -- 母大腦連網視圖

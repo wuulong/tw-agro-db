@@ -77,7 +77,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS fts_agro_global USING fts5(
     primary_name,            -- crop_name (如 '椰子')
     secondary_name,          -- market_name / category_name
     detail_payload UNINDEXED, -- JSON 格式快照
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 -- 母大腦延伸分析實體表: 全台農產跨市場價格離散指數

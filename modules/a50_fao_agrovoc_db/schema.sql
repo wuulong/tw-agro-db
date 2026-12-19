@@ -31,7 +31,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS a50_agrovoc_fts USING fts5(
     concept_uri,
     lang_code,
     label_text,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 -- 5. 母大腦語意連網視圖

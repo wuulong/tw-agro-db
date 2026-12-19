@@ -38,7 +38,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS a10_crop_fts USING fts5(
     crop_name,
     market_name,
     category_name,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 -- E2 解耦母大腦視圖

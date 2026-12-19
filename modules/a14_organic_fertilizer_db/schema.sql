@@ -21,7 +21,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS a14_fertilizer_fts USING fts5(
     brand_name,
     manufacturer_name,
     fertilizer_type,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 -- 3. 母大腦肥料連網視圖

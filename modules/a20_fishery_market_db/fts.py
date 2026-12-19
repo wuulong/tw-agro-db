@@ -15,7 +15,7 @@ def build_fts_index(db_path: Union[str, Path]) -> Dict[str, Any]:
             product_id UNINDEXED,
             product_name,
             origin_location,
-            tokenize='unicode61'
+            tokenize='trigram'
         );
     """)
     

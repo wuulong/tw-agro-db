@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS a30_pork_trans_daily (
 CREATE VIRTUAL TABLE IF NOT EXISTS a30_pork_fts USING fts5(
     trans_date UNINDEXED,
     market_name,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 -- 母大腦連網視圖

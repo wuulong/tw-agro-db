@@ -20,7 +20,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS a41_soil_water_fts USING fts5(
     county_name,
     town_name,
     pollutant_type,
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 -- 3. 母大腦環境連網視圖

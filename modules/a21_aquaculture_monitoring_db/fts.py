@@ -16,7 +16,7 @@ def build_fts_index(db_path: Union[str, Path]) -> Dict[str, Any]:
             county_name,
             town_name,
             aquaculture_species,
-            tokenize='unicode61'
+            tokenize='trigram'
         );
     """)
     

@@ -14,7 +14,7 @@ def build_fts_index(db_path: Union[str, Path]) -> Dict[str, Any]:
         CREATE VIRTUAL TABLE IF NOT EXISTS a40_climate_fts USING fts5(
             station_sn,
             obs_date,
-            tokenize='unicode61'
+            tokenize='trigram'
         );
     """)
     
