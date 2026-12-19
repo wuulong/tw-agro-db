@@ -3,31 +3,47 @@
   "project_id": "tw-agro-db",
   "project_name": "台灣農業資料庫 (tw-agro-db)",
   "cgs_version": "2.6",
-  "entry_cli": "python scripts/generate_schema_sql.py",
+  "entry_cli": "python scripts/agro_cli.py",
   "tools": [
+    {
+      "name": "agro_cli.py",
+      "script_path": "scripts/agro_cli.py",
+      "description": "tw-agro-db 統一 Native CLI 入口（轉發至 src/cli/agrodb_cli.py），支援全域檢索與狀態診斷。",
+      "commands": [
+        "status",
+        "search",
+        "version",
+        "schema"
+      ],
+      "standard_cmd": "python scripts/agro_cli.py status --json",
+      "ai_guidance": "查詢農業部資料請優先使用 `python scripts/agro_cli.py search \"<關鍵字>\" --json` 或 `status --json`；本工具為 CGS v2.4，請勿使用 `--stream`。"
+    },
     {
       "name": "generate_schema_sql.py",
       "script_path": "scripts/generate_schema_sql.py",
-      "description": "台灣農業資料庫 (tw-agro-db) 工具腳本 generate_schema_sql.py",
+      "description": "從 agro.db 產生 db/schema.sql 結構定義檔。",
       "commands": [],
-      "standard_cmd": "python events-2026Q3/agro-db-in/tw-agro-db/scripts/generate_schema_sql.py --help",
-      "ai_guidance": "執行 `python events-2026Q3/agro-db-in/tw-agro-db/scripts/generate_schema_sql.py --help` 檢視完整參數。"
-    },
-    {
-      "name": "split_samples_and_raw.py",
-      "script_path": "scripts/split_samples_and_raw.py",
-      "description": "台灣農業資料庫 (tw-agro-db) 工具腳本 split_samples_and_raw.py",
-      "commands": [],
-      "standard_cmd": "python events-2026Q3/agro-db-in/tw-agro-db/scripts/split_samples_and_raw.py --help",
-      "ai_guidance": "執行 `python events-2026Q3/agro-db-in/tw-agro-db/scripts/split_samples_and_raw.py --help` 檢視完整參數。"
+      "standard_cmd": "python scripts/generate_schema_sql.py --help",
+      "ai_guidance": "需要重建或檢視資料庫 DDL 時執行。"
     },
     {
       "name": "sync_version.py",
       "script_path": "scripts/sync_version.py",
-      "description": "台灣農業資料庫 (tw-agro-db) 工具腳本 sync_version.py",
+      "description": "同步 VERSION.md 與專案版本號。",
       "commands": [],
-      "standard_cmd": "python events-2026Q3/agro-db-in/tw-agro-db/scripts/sync_version.py --help",
-      "ai_guidance": "執行 `python events-2026Q3/agro-db-in/tw-agro-db/scripts/sync_version.py --help` 檢視完整參數。"
+      "standard_cmd": "python scripts/sync_version.py --help",
+      "ai_guidance": "版本發佈時執行版本同步。"
+    },
+    {
+      "name": "agro_scope.py",
+      "script_path": "src/cli/agro_scope.py",
+      "description": "農業開放大數據引擎 (tw-agro-db) 6-Tab 終端互動瞄準鏡 (CGS v2.6)，支援 --tab 與 --snapshot。",
+      "commands": [
+        "tui",
+        "version"
+      ],
+      "standard_cmd": "python src/cli/agro_scope.py --tab 0 --snapshot",
+      "ai_guidance": "互動探索或快速檢視農業大數據水位時使用 `python src/cli/agro_scope.py --tab 0 --snapshot`。"
     }
   ]
 }

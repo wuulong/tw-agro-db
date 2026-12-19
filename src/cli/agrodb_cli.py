@@ -4,14 +4,14 @@
 [metadata]
 name: agrodb_cli.py
 title: tw-agro-db 農業開放大數據引擎主控 CLI
-description: 符合 CGS v2.4 規範之 tw-agro-db (A00 Master Hub) 核心控制台，支援管道原生 (Pipeline-Native)、一鍵建置全庫神經網、跨域檢索、分析診斷與 12 大垂直 DB 子命令導航。
+description: 符合 CGS v2.6 規範之 tw-agro-db (A00 Master Hub) 核心控制台，支援管道原生 (Pipeline-Native)、一鍵建置全庫神經網、跨域檢索、分析診斷與 12 大垂直 DB 子命令導航。
 category: cli
 spec: scripts/specs/agrodb_cli.spec.md
 manual: scripts/manuals/agrodb_cli.md
 bman: TaiwanAgroDB:ch04
 seman: GOV-A19:4
 dependencies: typer, rich, sqlite3
-cgs_version: 2.4
+cgs_version: 2.6
 """
 
 import os
@@ -24,7 +24,7 @@ from datetime import datetime
 from typing import Optional
 
 # 顯式宣告 CGS 規格版號
-__cli_spec_version__ = "2.4"
+__cli_spec_version__ = "2.6"
 
 # 定義專案根目錄
 repo_root = Path(__file__).resolve().parents[2]

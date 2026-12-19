@@ -6,7 +6,11 @@
 [![AGROVOC LOD](https://img.shields.io/badge/LOD-FAO%20AGROVOC-orange.svg)](http://aims.fao.org/agrovoc)
 
 > **《台灣農漁畜開放數據全景圖鑑：從產地行情到食安防禦的資料體系》配套開源引擎**
-> 
+>
+> - **目前版本**：`v0.7.2`（成熟度：**Production-Ready / Beta**，通過 63/63 測試）
+> - **核心資料庫**：`db/agro.db`（共 **122** 張表/視圖；全域 FTS5 `fts_agro_global` **194,917** 筆、`a50_agrovoc_labels` **176,093** 筆）
+> - **統一 CLI 入口**：`python scripts/agro_cli.py status --json` / `python scripts/agro_cli.py search "水稻" --json`
+>
 > **`tw-agro-db` (台灣農業開放大數據引擎)** 是一個專為農業數位轉型、食安防禦與 Agentic AI 打造的大一統開源知識庫。它打破了散落於台灣農業部（農糧署、漁業署、畜產會、氣象署、藥毒所、資源司）以及聯合國 FAO 的 12 大開放數據庫藩籬，將數據熔煉為單一可攜帶的 SQLite 知識大腦 (`agro.db`)。
 
 ---
@@ -228,3 +232,12 @@ print(triples)
 ## 📜 許可證 (License)
 
 本專案採用 [MIT License](LICENSE) 開源授權，歡迎學術研究、政府機構與企業自由使用與貢獻！
+
+## Scope TUI 終端瞄準鏡 (CGS v2.6)
+```bash
+# 啟動 6-Tab 互動式終端瞄準鏡
+python src/cli/agro_scope.py
+
+# 靜態快照輸出
+python src/cli/agro_scope.py --tab 0 --snapshot
+```
