@@ -519,7 +519,46 @@ def main():
         sys.exit(0)
 
     if args.command == "schema":
-        print(json.dumps(get_schema(), ensure_ascii=False, separators=(',', ':') if args.json else None, indent=None if args.json else 2))
+        import inspect as _insp
+        def _extract_typer(app_obj: typer.Typer, prefix: str = "") -> dict:
+            cmds = {}
+            for cmd_info in getattr(app_obj, "registered_commands", []):
+                cname = cmd_info.name or (cmd_info.callback.__name__ if cmd_info.callback else "")
+                if not cname:
+                    continue
+                full_name = f"{prefix}.{cname}" if prefix else cname
+                doc = (cmd_info.help or (cmd_info.callback.__doc__ if cmd_info.callback else "") or "").strip()
+                summary = doc.splitlines()[0] if doc else ""
+                props, req = {}, []
+                if cmd_info.callback:
+                    sig = _insp.signature(cmd_info.callback)
+                    for pname, param in sig.parameters.items():
+                        ann = str(param.annotation)
+                        ptype = "integer" if "int" in ann else ("number" if "float" in ann else ("boolean" if "bool" in ann else "string"))
+                        props[pname] = {"type": ptype, "description": ""}
+                        if param.default is _insp.Parameter.empty:
+                            req.append(pname)
+                cmds[full_name] = (summary, props, req)
+            for grp_info in getattr(app_obj, "registered_groups", []):
+                gname = grp_info.name or ""
+                if grp_info.typer_instance and gname:
+                    full_gname = f"{prefix}.{gname}" if prefix else gname
+                    cmds[full_gname] = (grp_info.help or "", {}, [])
+                    cmds.update(_extract_typer(grp_info.typer_instance, full_gname))
+            return cmds
+
+        _cmds = _extract_typer(typer_app)
+        _extra = [a for a in sys.argv[2:] if not a.startswith("-")]
+        if _extra:
+            _sub = _extra[0]
+            if _sub not in _cmds:
+                print(json.dumps({"error": f"找不到子命令: {_sub}", "cli": "agrodb_cli"}, ensure_ascii=False, indent=2))
+                sys.exit(1)
+            _desc, _props, _req = _cmds[_sub]
+            _ex = {"subcommand": _sub, **{rk: f"<{rk}>" for rk in _req}}
+            print(json.dumps({"cli": "agrodb_cli", "subcommand": _sub, "description": _desc, "input_schema": {"type": "object", "properties": _props, "required": _req}, "example": _ex}, ensure_ascii=False, indent=2))
+        else:
+            print(json.dumps({"cli": "agrodb_cli", "version": "1.0.0", "subcommands": [{"name": k, "summary": v[0]} for k, v in _cmds.items()]}, ensure_ascii=False, indent=2))
         sys.exit(0)
     elif args.command == "version":
         if args.json:
@@ -537,6 +576,60 @@ def main():
             res = execute_search(keyword=kw, db_path=args.db, limit=args.limit)
             print(json.dumps(res, ensure_ascii=False, separators=(',', ':')))
             sys.exit(0)
+    elif args.command == "pesticide":
+        kw = unknown[0] if unknown else ""
+        import sqlite3
+        db_p = Path(args.db)
+        if not db_p.exists():
+            raise FileNotFoundError(f"DB 檔案不存在: {db_p}")
+        conn = sqlite3.connect(str(db_p))
+        conn.row_factory = sqlite3.Row
+        rows = []
+        seen = set()
+        for tbl, dom in [("a11_pesticide_licenses", "A11"), ("a12_mrl_inspection_records", "A12")]:
+            cols = [r[1] for r in conn.execute(f"PRAGMA table_info({tbl})").fetchall()]
+            where = " OR ".join([f"CAST({c} AS TEXT) LIKE ?" for c in cols])
+            params = [f"%{kw}%"] * len(cols)
+            for r in conn.execute(f"SELECT * FROM {tbl} WHERE {where} LIMIT ?", params + [args.limit * 5]).fetchall():
+                d = dict(r)
+                if dom == "A11":
+                    pname = f"{d.get('pesticide_name') or d.get('brand_name') or d.get('pesticide_code', '')} ({d.get('pesticide_lic_id', '')})".strip()
+                    status = d.get("revoke_type") or f"有效至 {d.get('expire_date', '')}"
+                    sname = f"{d.get('formulation', '')} {d.get('active_ingredient_pct', '')} | {d.get('vendor_name', '')} | {status}".strip(" |")
+                    eid = str(d.get("pesticide_lic_id", ""))
+                else:
+                    pname = d.get("sample_name") or ""
+                    sname = f"{d.get('test_result', '')} | {d.get('vendor_name', '')} ({d.get('period_year_month', '')})".strip(" |")
+                    eid = str(d.get("record_id", ""))
+                if (pname, sname) not in seen:
+                    seen.add((pname, sname))
+                    rows.append({"domain": dom, "entity_id": eid, "primary_name": pname, "secondary_name": sname, "payload": d})
+        conn.close()
+        print(json.dumps(rows[:args.limit], ensure_ascii=False, separators=(',', ':')))
+        sys.exit(0)
+    elif args.command == "organic":
+        kw = unknown[0] if unknown else ""
+        import sqlite3
+        db_p = Path(args.db)
+        if not db_p.exists():
+            raise FileNotFoundError(f"DB 檔案不存在: {db_p}")
+        conn = sqlite3.connect(str(db_p))
+        conn.row_factory = sqlite3.Row
+        cols = [r[1] for r in conn.execute("PRAGMA table_info(a13_organic_materials_registry)").fetchall()]
+        where = " OR ".join([f"CAST({c} AS TEXT) LIKE ?" for c in cols])
+        params = [f"%{kw}%"] * len(cols)
+        rows = []
+        seen = set()
+        for r in conn.execute(f"SELECT * FROM a13_organic_materials_registry WHERE {where} LIMIT ?", params + [args.limit * 5]).fetchall():
+            d = dict(r)
+            pname = f"{d.get('material_name', '')} ({d.get('category_type', '')})".strip()
+            sname = f"{d.get('period_year', '')}年 | {d.get('quantity_tons', '')} 公噸 | 產值 {d.get('value_thousand_ntd', '')} 千元".strip(" |")
+            if (pname, sname) not in seen:
+                seen.add((pname, sname))
+                rows.append({"domain": "A13", "entity_id": str(d.get("registry_id", "")), "primary_name": pname, "secondary_name": sname, "payload": d})
+        conn.close()
+        print(json.dumps(rows[:args.limit], ensure_ascii=False, separators=(',', ':')))
+        sys.exit(0)
     elif args.command == "status" and (args.json or not sys.stdout.isatty()):
         res = execute_status(db_path=args.db)
         print(json.dumps(res, ensure_ascii=False, separators=(',', ':')))
